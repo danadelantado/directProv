@@ -126,6 +126,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                         {carrier.altaEntity || 'Performer'}
                       </span>
                     </div>
+                    
 
                     {/* Grupo WhatsApp */}
                     <div className="pt-2">
@@ -191,29 +192,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                             ☣️ HAZMAT
                           </span>
                         )}
-                        {carrier.refrigerado && (
-                          <span className="px-1.5 py-0.5 bg-cyan-50 text-cyan-800 border border-cyan-200 rounded font-bold text-[9px]">
-                            ❄️ Refrigerado
-                          </span>
-                        )}
-                        {carrier.sobredimensionado && (
-                          <span className="px-1.5 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 rounded font-bold text-[9px]">
-                            🚜 Sobredimensionado
-                          </span>
-                        )}
-                        {carrier.nacional && (
-                          <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded font-bold text-[9px]">
-                            🇲🇽 Nacional
-                          </span>
-                        )}
-                        {carrier.puertaAPuerta && (
-                          <span className="px-1.5 py-0.5 bg-purple-50 text-purple-800 border border-purple-200 rounded font-bold text-[9px]">
-                            🚪 Puerta a Puerta
-                          </span>
-                        )}
-                        {!carrier.hazmat && !carrier.refrigerado && !carrier.sobredimensionado && !carrier.nacional && !carrier.puertaAPuerta && (
-                          <span className="text-slate-500 text-[10px]">Carga General</span>
-                        )}
+
                       </div>
                     </div>
 

@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Carrier, CarrierEvaluation } from '../types';
-import { X, Star, MessageSquare, Check, ShieldCheck, User, Calendar, Award, ThumbsUp, AlertTriangle, Plus, Sparkles } from 'lucide-react';
+import { X, Star, MessageSquare, Check, ShieldCheck, User, Calendar, Award, ThumbsUp, AlertTriangle, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { PerformerLogo } from './PerformerLogo';
+import { useAuth } from '../context/AuthContext';
 
 interface CarrierEvaluationModalProps {
   carrier: Carrier | null;
   isOpen: boolean;
   onClose: () => void;
   onSaveEvaluation: (carrierId: string, evaluation: CarrierEvaluation) => void;
+  onDeleteEvaluation?: (carrierId: string, evaluationId: string) => void;
 }
 
 export const CarrierEvaluationModal: React.FC<CarrierEvaluationModalProps> = ({
@@ -15,6 +17,7 @@ export const CarrierEvaluationModal: React.FC<CarrierEvaluationModalProps> = ({
   isOpen,
   onClose,
   onSaveEvaluation,
+  onDeleteEvaluation,
 }) => {
   const [evaluatorName, setEvaluatorName] = useState('Equipo Performer Logistics');
   const [slaResponse, setSlaResponse] = useState(9);
@@ -26,6 +29,8 @@ export const CarrierEvaluationModal: React.FC<CarrierEvaluationModalProps> = ({
   const [comments, setComments] = useState('');
   const [recommendation, setRecommendation] = useState<CarrierEvaluation['recommendation']>('Altamente Recomendado');
   const [showAddForm, setShowAddForm] = useState(true);
+  const { user } = useAuth();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   if (!isOpen || !carrier) return null;
 
@@ -351,10 +356,43 @@ export const CarrierEvaluationModal: React.FC<CarrierEvaluationModalProps> = ({
                         )}
                       </div>
 
-                      <span className={`px-2.5 py-1 text-xs font-black rounded-lg border shrink-0 ${getScoreColor(item.overallScore)}`}>
-                        {item.overallScore.toFixed(1)} / 10
-                      </span>
-                    </div>
+                <span className={`px-2.5 py-1 text-xs font-black rounded-lg border ${getScoreColor(item.overallScore)}`}>
+                    {item.overallScore.toFixed(1)} / 10
+                  </span>
+
+                  {user?.role === 'admin' && onDeleteEvaluation && (
+                    confirmDeleteId === item.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteEvaluation(carrier.id, item.id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                        >
+                          Sí, borrar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold cursor-pointer"
+                        >
+                          No
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        className="p-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg transition cursor-pointer"
+                        title="Borrar esta evaluación"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )
+                  )}
+                </div>
 
                     {/* Criteria breakdown mini chips */}
                     {item.criteriaScores && (

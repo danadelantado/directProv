@@ -581,6 +581,43 @@ useEffect(() => {
     }
   };
 
+  // Borrar una evaluación (solo admin; el botón se muestra solo a admins)
+const handleDeleteEvaluation = async (carrierId: string, evaluationId: string) => {
+  const carrier = carriers.find((c) => c.id === carrierId);
+  if (!carrier) return;
+
+  const updatedEvals = (carrier.evaluations || []).filter((e) => e.id !== evaluationId);
+
+  // Recalcular promedio (0 si ya no quedan evaluaciones)
+  const newAverage =
+    updatedEvals.length > 0
+      ? Number(
+          (updatedEvals.reduce((acc, curr) => acc + curr.overallScore, 0) / updatedEvals.length).toFixed(1)
+        )
+      : 0;
+
+  const updatedCarrier = {
+    ...carrier,
+    evaluations: updatedEvals,
+    scoreOutOf10: newAverage,
+  };
+
+  const { error } = await supabase
+    .from('carriers')
+    .update({ data: updatedCarrier })
+    .eq('id', carrierId);
+
+  if (error) {
+    console.error('Error al borrar evaluación en Supabase:', error);
+    alert(`No se pudo borrar la evaluación: ${error.message}`);
+    return;
+  }
+
+  setCarriers((prev) => prev.map((c) => (c.id === carrierId ? updatedCarrier : c)));
+  if (selectedForEvaluation?.id === carrierId) setSelectedForEvaluation(updatedCarrier);
+  if (selectedForServiceInfo?.id === carrierId) setSelectedForServiceInfo(updatedCarrier);
+};
+
   // Prompt delete confirmation modal
   const handlePromptDelete = (carrierId: string, carrierName?: string) => {
     const target = carriers.find((c) => c.id === carrierId);

@@ -726,6 +726,41 @@ useEffect(() => {
     document.body.removeChild(link);
   };
 
+  const subirCatalogoBaseANube = async () => {
+  // Qué ids ya existen en la nube (no se pisan)
+  const { data: nube, error: errNube } = await supabase.from('carriers').select('id');
+  if (errNube) {
+    alert(`No se pudo leer la nube: ${errNube.message}`);
+    return;
+  }
+  const idsNube = new Set((nube || []).map((r: any) => r.id));
+
+  // Catálogo base completo (sin tomar en cuenta eliminaciones locales)
+  const base = mergeNewPresentations(INITIAL_CARRIERS, { ids: [], names: [] });
+  const filas = base
+    .filter((c) => !idsNube.has(c.id))
+    .map((c) => ({ id: c.id, data: c }));
+
+  if (filas.length === 0) {
+    alert('La nube ya tiene todo el catálogo base.');
+    return;
+  }
+
+  // Subir en lotes de 100
+  for (let i = 0; i < filas.length; i += 100) {
+    const { error } = await supabase
+      .from('carriers')
+      .upsert(filas.slice(i, i + 100), { onConflict: 'id' });
+    if (error) {
+      console.error('Error al subir catálogo:', error);
+      alert(`Error al subir el catálogo: ${error.message}`);
+      return;
+    }
+  }
+
+  alert(`Se subieron ${filas.length} proveedores a la nube. Recarga la página.`);
+};
+
   if(!user) {
     if (authView === 'register') return <Register onSwitchToLogin={() => setAuthView('login')}/>;
     if (authView === 'reset') return <ResetPassword onSwitchToLogin={() => setAuthView('login')}/>;
@@ -866,6 +901,16 @@ useEffect(() => {
           </div>
 
         </div>
+
+                {user.role === 'admin' && (
+  <button
+    onClick={subirCatalogoBaseANube}
+    className="mb-4 px-4 py-2 bg-amber-500 text-white text-xs font-bold rounded-xl"
+  >
+    Subir catálogo base a la nube (usar una sola vez)
+  </button>
+)}
+
 
         {/* Carrier Catalog Content (Grid or Table) */}
         {viewMode === 'grid' ? (

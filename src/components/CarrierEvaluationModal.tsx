@@ -100,7 +100,7 @@ export const CarrierEvaluationModal: React.FC<CarrierEvaluationModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-6 text-xs">
           
           {/* Current Score Summary Card */}
-          <div className="p-4 bg-gradient-to-r from-purple-50 via-slate-50 to-purple-50 border border-purple-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="p-4 bg-linear-to-r from-purple-50 via-slate-50 to-purple-50 border border-purple-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center space-x-3">
               <div className="p-3 bg-[#310052] text-[#D2E603] rounded-2xl shadow-sm">
                 <Award className="w-6 h-6" />

@@ -48,6 +48,17 @@ export const CarrierServiceInfoModal: React.FC<CarrierServiceInfoModalProps> = (
     ? carrier.email.split(',').map((e) => e.trim()).filter(Boolean)
     : [];
 
+    const recentEvaluations = [...(carrier.evaluations || [])]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 3);
+
+const scoreColor = (score: number) =>
+  score >= 8.5
+    ? 'text-emerald-700 bg-emerald-50 border-emerald-300'
+    : score >= 6.5
+    ? 'text-amber-700 bg-amber-50 border-amber-300'
+    : 'text-rose-700 bg-rose-50 border-rose-300';
+
   const filteredStations = carrier.stations
     ? carrier.stations.filter((st) => {
         if (!stationSearch) return true;
@@ -118,7 +129,7 @@ export const CarrierServiceInfoModal: React.FC<CarrierServiceInfoModalProps> = (
         <div className="p-6 space-y-4 text-xs text-slate-700">
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
             <div>
               <span className="text-[10px] text-slate-500 uppercase font-bold block">Alta Con</span>
               <span
@@ -168,6 +179,19 @@ export const CarrierServiceInfoModal: React.FC<CarrierServiceInfoModalProps> = (
                 <Star className={`w-3.5 h-3.5 ${carrier.scoreOutOf10 && carrier.scoreOutOf10 > 0 ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
                 <span>{carrier.scoreOutOf10 && carrier.scoreOutOf10 > 0 ? `${carrier.scoreOutOf10.toFixed(1)} / 10` : '0 / 10'}</span>
               </button>
+            </div>
+
+            <div>
+              <span className="text-[10px] text-slate-500 uppercase font-bold block">Días de Crédito</span>
+              {carrier.creditDays !== undefined && carrier.creditDays !== null ? (
+                <span className="inline-block mt-0.5 font-bold px-2 py-0.5 rounded text-[11px] border bg-amber-50 text-amber-900 border-amber-200">
+                  {carrier.creditDays === 0 ? 'Contado' : `${carrier.creditDays} días`}
+                </span>
+              ) : (
+                <span className="inline-block mt-0.5 font-medium text-slate-500 px-2 py-0.5 rounded text-[11px] bg-slate-100 border border-slate-200">
+                  Sin definir
+                </span>
+              )}
             </div>
           </div>
 
@@ -393,6 +417,49 @@ export const CarrierServiceInfoModal: React.FC<CarrierServiceInfoModalProps> = (
               </div>
             </div>
           )}
+
+          {/* Historial de evaluaciones (resumen) */}
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm">
+                <Star className="w-4 h-4 text-amber-500" />
+                <span>Historial de Evaluaciones ({(carrier.evaluations || []).length})</span>
+              </div>
+              {onOpenEvaluationModal && (
+                <button
+                  onClick={() => onOpenEvaluationModal(carrier)}
+                  className="px-3 py-1.5 bg-purple-50 hover:bg-[#310052] hover:text-white text-[#310052] rounded-xl text-[11px] font-bold border border-[#310052]/20 transition cursor-pointer"
+                >
+                  Ver todo / Evaluar
+                </button>
+              )}
+            </div>
+
+            {recentEvaluations.length === 0 ? (
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-600">
+                Aún no hay evaluaciones registradas para este proveedor.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {recentEvaluations.map((ev) => (
+                  <div key={ev.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-[11px] text-slate-600">
+                        <strong className="text-slate-900">{ev.evaluatorName}</strong> · {ev.date}
+                        {ev.recommendation && (
+                          <span className="ml-2 font-bold text-purple-900">{ev.recommendation}</span>
+                        )}
+                      </div>
+                      <span className={`px-2 py-0.5 text-[11px] font-black rounded-lg border shrink-0 ${scoreColor(ev.overallScore)}`}>
+                        {ev.overallScore.toFixed(1)} / 10
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-700 italic line-clamp-2">"{ev.comments}"</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* 6. Contactos Directos Principales / WhatsApp / Web */}
           <div className="bg-purple-50/60 p-5 rounded-2xl border border-purple-200 space-y-3">

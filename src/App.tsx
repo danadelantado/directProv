@@ -575,6 +575,10 @@ useEffect(() => {
     if (selectedForEvaluation && selectedForEvaluation.id === carrierId) {
       setSelectedForEvaluation(updatedCarrier);
     }
+
+    if (selectedForServiceInfo && selectedForServiceInfo.id === carrierId) {
+      setSelectedForServiceInfo(updatedCarrier);
+    }
   };
 
   // Prompt delete confirmation modal

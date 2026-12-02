@@ -14,3 +14,9 @@ declare module '*.svg' {
   const value: string;
   export default value;
 }
+
+interface ImportMetaEnv {
+  readonly VITE_SUPABASE_URL: string;
+  readonly VITE_SUPABASE_ANON_KEY: string;
+  readonly VITE_OPENCAGE_KEY: string;
+}

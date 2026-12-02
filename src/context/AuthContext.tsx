@@ -12,6 +12,7 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   users: User[];
+  loading: boolean;
   logout: () => void;
   changeRole: (email: string, newRole: UserRole) => void;
   deleteUser: (email: string) => void;
@@ -133,7 +134,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{ user, users, login, register, logout, changeRole, resetPassword, deleteUser }}
+      value={{ user, users, login, register, logout, changeRole, resetPassword, deleteUser, loading: true }}
     >
       {children}
     </AuthContext.Provider>

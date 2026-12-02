@@ -83,6 +83,7 @@ export interface Carrier {
   email?: string;
   website?: string;
   notes?: string;
+  creditDays?: number; // Días de crédito ofrecidos (ej. 30, 60, 90)
   rating?: number; // 1-5 stars
   scoreOutOf10?: number; // Calificación formal de 1 a 10 (ej. 9.5, 8.0, 5.0)
   evaluations?: CarrierEvaluation[]; // Historial de evaluaciones y comentarios

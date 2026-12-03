@@ -1,6 +1,6 @@
 import React from 'react';
 import { Carrier } from '../types';
-import { X, Scale, Clock, MapPin, MessageSquare, Mail, Globe, ShieldAlert, Star, ArrowRight, Check, AlertCircle } from 'lucide-react';
+import { X, Scale, Clock, MapPin, MessageSquare, Mail, Globe, ShieldAlert, Star, ArrowRight, Check, AlertCircle, CalendarDays } from 'lucide-react';
 
 interface CompareModalProps {
   carriers: Carrier[];
@@ -16,6 +16,12 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   onRemoveFromCompare,
 }) => {
   if (carriers.length === 0) return null;
+
+  // Mayor plazo de crédito entre los proveedores comparados
+  const maxCreditDays = carriers.reduce((max, c) => {
+    const d = c.creditDays;
+    return typeof d === 'number' && d > max ? d : max;
+  }, 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
@@ -126,7 +132,36 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                         {carrier.altaEntity || 'Performer'}
                       </span>
                     </div>
-                    
+
+                    {/* Días de crédito */}
+                    <div className="pt-2">
+                      <span className="text-slate-500 block text-[11px] font-semibold">
+                        Días de Crédito:
+                      </span>
+                      {carrier.creditDays !== undefined && carrier.creditDays !== null ? (
+                        <span className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span
+                            className={`inline-flex items-center space-x-1 font-bold px-2 py-0.5 rounded text-xs border ${
+                              carriers.length > 1 && maxCreditDays > 0 && carrier.creditDays === maxCreditDays
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                : 'bg-amber-50 text-amber-900 border-amber-200'
+                            }`}
+                          >
+                            <CalendarDays className="w-3 h-3" />
+                            <span>{carrier.creditDays === 0 ? 'Contado' : `${carrier.creditDays} días`}</span>
+                          </span>
+                          {carriers.length > 1 && maxCreditDays > 0 && carrier.creditDays === maxCreditDays && (
+                            <span className="text-[10px] font-bold text-emerald-700">
+                              ✓ Mayor crédito
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 text-xs italic mt-0.5 block">
+                          Sin definir
+                        </span>
+                      )}
+                    </div>
 
                     {/* Grupo WhatsApp */}
                     <div className="pt-2">
@@ -192,7 +227,29 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                             ☣️ HAZMAT
                           </span>
                         )}
-
+                        {carrier.refrigerado && (
+                          <span className="px-1.5 py-0.5 bg-cyan-50 text-cyan-800 border border-cyan-200 rounded font-bold text-[9px]">
+                            ❄️ Refrigerado
+                          </span>
+                        )}
+                        {carrier.sobredimensionado && (
+                          <span className="px-1.5 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 rounded font-bold text-[9px]">
+                            🚜 Sobredimensionado
+                          </span>
+                        )}
+                        {carrier.nacional && (
+                          <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded font-bold text-[9px]">
+                            🇲🇽 Nacional
+                          </span>
+                        )}
+                        {carrier.puertaAPuerta && (
+                          <span className="px-1.5 py-0.5 bg-purple-50 text-purple-800 border border-purple-200 rounded font-bold text-[9px]">
+                            🚪 Puerta a Puerta
+                          </span>
+                        )}
+                        {!carrier.hazmat && !carrier.refrigerado && !carrier.sobredimensionado && !carrier.nacional && !carrier.puertaAPuerta && (
+                          <span className="text-slate-500 text-[10px]">Carga General</span>
+                        )}
                       </div>
                     </div>
 

@@ -9,6 +9,29 @@ interface CompareModalProps {
   onRemoveFromCompare: (id: string) => void;
 }
 
+// Tipos de carga detectados en la ficha del proveedor (unidades, servicios y notas)
+const getCargoTypes = (carrier: Carrier): string[] => {
+  const text = [...(carrier.unitTypes || []), ...(carrier.servicesOffered || []), carrier.notes || '']
+    .join(' ')
+    .toLowerCase();
+  const tipos: string[] = [];
+  if (carrier.hazmat) tipos.push('☣️ HAZMAT');
+  if (/refrigera|reefer|thermo/.test(text)) tipos.push('❄️ Refrigerada');
+  if (/sobredimension|oversize/.test(text)) tipos.push('🚜 Sobredimensionada');
+  return tipos.length > 0 ? tipos : ['Carga General'];
+};
+
+const renderList = (items?: string[]) =>
+  items && items.length > 0 ? (
+    <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-800 font-medium">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  ) : (
+    <span className="text-slate-400 text-xs italic block">Sin definir</span>
+  );
+
 export const CompareModal: React.FC<CompareModalProps> = ({
   carriers,
   onClose,
@@ -38,7 +61,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                 Comparativa Lado a Lado de Proveedores
               </h3>
               <p className="text-xs text-slate-500">
-                Comparando {carriers.length} transportistas seleccionados por tiempo de respuesta y capacidades
+                Comparando {carriers.length} transportistas seleccionados por rutas, unidades, tipo de carga y condiciones
               </p>
             </div>
           </div>
@@ -216,41 +239,45 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                       </span>
                     </div>
 
-                    {/* Capacidades Terrestres / Especialidades */}
+                    {/* Rutas frecuentes */}
                     <div className="pt-2">
                       <span className="text-slate-500 block text-[11px] font-semibold mb-1">
-                        Especialidades / Categorías:
+                        Rutas Frecuentes:
+                      </span>
+                      {renderList(carrier.frequentRoutes)}
+                    </div>
+
+                    {/* Unidades y dimensiones */}
+                    <div className="pt-2">
+                      <span className="text-slate-500 block text-[11px] font-semibold mb-1">
+                        Unidades y Dimensiones:
+                      </span>
+                      {renderList(carrier.unitTypes)}
+                    </div>
+
+                    {/* Tipo de carga */}
+                    <div className="pt-2">
+                      <span className="text-slate-500 block text-[11px] font-semibold mb-1">
+                        Tipo de Carga:
                       </span>
                       <div className="flex flex-wrap gap-1">
-                        {carrier.hazmat && (
-                          <span className="px-1.5 py-0.5 bg-rose-50 text-rose-800 border border-rose-200 rounded font-bold text-[9px]">
-                            ☣️ HAZMAT
+                        {getCargoTypes(carrier).map((tipo) => (
+                          <span
+                            key={tipo}
+                            className="px-1.5 py-0.5 bg-purple-50 text-[#310052] border border-purple-200 rounded font-bold text-[10px]"
+                          >
+                            {tipo}
                           </span>
-                        )}
-                        {carrier.refrigerado && (
-                          <span className="px-1.5 py-0.5 bg-cyan-50 text-cyan-800 border border-cyan-200 rounded font-bold text-[9px]">
-                            ❄️ Refrigerado
-                          </span>
-                        )}
-                        {carrier.sobredimensionado && (
-                          <span className="px-1.5 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 rounded font-bold text-[9px]">
-                            🚜 Sobredimensionado
-                          </span>
-                        )}
-                        {carrier.nacional && (
-                          <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded font-bold text-[9px]">
-                            🇲🇽 Nacional
-                          </span>
-                        )}
-                        {carrier.puertaAPuerta && (
-                          <span className="px-1.5 py-0.5 bg-purple-50 text-purple-800 border border-purple-200 rounded font-bold text-[9px]">
-                            🚪 Puerta a Puerta
-                          </span>
-                        )}
-                        {!carrier.hazmat && !carrier.refrigerado && !carrier.sobredimensionado && !carrier.nacional && !carrier.puertaAPuerta && (
-                          <span className="text-slate-500 text-[10px]">Carga General</span>
-                        )}
+                        ))}
                       </div>
+                    </div>
+
+                    {/* Servicios */}
+                    <div className="pt-2">
+                      <span className="text-slate-500 block text-[11px] font-semibold mb-1">
+                        Servicios Ofrecidos:
+                      </span>
+                      {renderList(carrier.servicesOffered)}
                     </div>
 
                     {/* Notes */}

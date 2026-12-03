@@ -539,34 +539,20 @@ useEffect(() => {
 
   // Save new carrier evaluation
   const handleSaveEvaluation = async (carrierId: string, newEvaluation: CarrierEvaluation) => {
-    
-    // 1. Encontrar el carrier actual para modificarlo
-    const carrier = carriers.find(c => c.id === carrierId);
-    if (!carrier) return;
+    // La base de datos agrega la evaluación y recalcula el promedio.
+    // Funciona para admin y visor sin dar permiso de editar proveedores.
+    const { data, error } = await supabase.rpc('agregar_evaluacion', {
+      p_carrier_id: carrierId,
+      p_evaluacion: newEvaluation,
+    });
 
-    const currentEvals = carrier.evaluations || [];
-    const updatedEvals = [newEvaluation, ...currentEvals];
-    
-    // Calcular nuevo promedio sobre 10
-    const totalScore = updatedEvals.reduce((acc, curr) => acc + curr.overallScore, 0);
-    const newAverage = Number((totalScore / updatedEvals.length).toFixed(1));
-
-    const updatedCarrier = {
-      ...carrier,
-      evaluations: updatedEvals,
-      scoreOutOf10: newAverage,
-    };
-
-    const { error } = await supabase
-      .from('carriers')
-      .update({ data: updatedCarrier })
-      .eq('id', carrierId);
-
-    if (error) {
+    if (error || !data) {
       console.error("Error al guardar evaluación en Supabase:", error);
       alert("Hubo un error al guardar la evaluación en la nube.");
       return;
     }
+
+    const updatedCarrier = data as Carrier;
 
     setCarriers((prevCarriers) =>
       prevCarriers.map((c) => (c.id === carrierId ? updatedCarrier : c))
@@ -1006,6 +992,7 @@ const handleDeleteEvaluation = async (carrierId: string, evaluationId: string) =
           isOpen={true}
           onClose={() => setSelectedForEvaluation(null)}
           onSaveEvaluation={handleSaveEvaluation}
+          onDeleteEvaluation={handleDeleteEvaluation}
         />
       )}
 
